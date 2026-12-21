@@ -298,12 +298,13 @@ footer { border-top:1px solid var(--border); }
 #particle-canvas{position:absolute;top:0;left:0;width:100%;height:calc(100% - 66px);cursor:grab;touch-action:pan-y;z-index:1}
 #particle-canvas.dragging{cursor:grabbing}
 .sculpture-controls,.hint{position:absolute;bottom:26px;display:flex;align-items:center;gap:4px;z-index:3;color:var(--muted)}
-.sculpture-controls{left:50%;transform:translateX(-50%);background:var(--bg-soft);padding:4px;border:1px solid #30394a;border-radius:12px;box-shadow:0 8px 24px #0003}
-.sculpture-controls button{display:flex;align-items:center;justify-content:center;height:34px;min-width:34px;border:0;background:none;cursor:pointer;border-radius:7px;font-size:13px;gap:10px;white-space:nowrap}
-.sculpture-controls button:hover{background:var(--surface);color:var(--blue-light)}
-#pick{color:var(--text);padding-inline:10px}
-#shape-index{font:12px var(--mono);color:var(--blue-light)}
-#particle-toggle{border-left:1px solid var(--border);border-radius:0;padding-left:12px}
+.sculpture-controls{left:50%;transform:translateX(-50%);background:rgba(7,10,16,.18);padding:3px;border:1px solid rgba(163,176,196,.12);border-radius:9px;box-shadow:none;backdrop-filter:blur(5px);transition:background .2s,border-color .2s}
+.sculpture-controls:hover,.sculpture-controls:focus-within{background:rgba(11,16,26,.76);border-color:rgba(163,176,196,.24)}
+.sculpture-controls button{display:flex;align-items:center;justify-content:center;height:30px;min-width:30px;border:0;background:none;color:var(--muted);opacity:.72;cursor:pointer;border-radius:6px;font-size:12px;gap:8px;white-space:nowrap;transition:opacity .2s,color .2s,background .2s}
+.sculpture-controls button:hover,.sculpture-controls button:focus-visible{background:rgba(255,255,255,.045);color:var(--text);opacity:1}
+#pick{color:var(--muted);padding-inline:8px}
+#shape-index{font:11px var(--mono);color:#8291a8}
+#particle-toggle{border-left:1px solid rgba(163,176,196,.1);border-radius:0;padding-left:9px;margin-left:2px}
 #particle-toggle svg{stroke-width:3}
 #shapes{position:absolute;bottom:115%;background:var(--surface);padding:6px;border:1px solid var(--border);border-radius:10px;left:32px}
 #shapes button{justify-content:start;width:100%;padding:0 14px}
