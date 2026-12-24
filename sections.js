@@ -4,18 +4,16 @@
   mobileWidth: 820,
   minimumHeight: 660,
   motionPreference: '(prefers-reduced-motion: reduce)',
-  dampingMs: 58,
+  wheel: { lerp: .085, multiplier: .7, knee: 100, coast: .55, proximity: .14, resistance: .18 },
   approachVh: 51,
-  jumpFraction: .62,
-  snap: { quietMs: 105, durationMs: 340, proximity: .19, velocityLimit: 2.6, mobileScale: .62 },
   phases: {
     paper: { settle: .43, release: .68 },
-    documind: { settle: 0, release: .82 },
-    shawty: { settle: .22, release: .82, form: .39, transform: .68 },
-    disease: { settle: .22, release: .82, form: .39, transform: .68 },
-    documindEngineering: { settle: .16, release: 1 },
-    shawtyEngineering: { settle: .16, release: 1 },
-    diseaseDetectEngineering: { settle: .16, release: 1 },
+    documind: { settle: 0, release: .78 },
+    shawty: { settle: .28, release: .78, form: .37, transform: .58 },
+    disease: { settle: .28, release: .78, form: .37, transform: .58 },
+    documindEngineering: { settle: .20, release: 1 },
+    shawtyEngineering: { settle: .20, release: 1 },
+    diseaseDetectEngineering: { settle: .20, release: 1 },
     about: { settle: .08, release: 1 },
     skills: { settle: 0, release: 1 },
     experience: { settle: .24, release: 1 }
@@ -146,7 +144,7 @@ function readingGeometry(element) {
   const start = track.getBoundingClientRect().top + scrollY - top
   const phase = SCROLL_CONFIG.phases[track.dataset.readingChapter]
   const end = distance ? start + distance * phase.settle : readingTop(element) - innerHeight * .44
-  return { start: end - innerHeight * .5, end }
+  return { start: end - innerHeight * .62, end }
 }
 
 function readingTop(element) {

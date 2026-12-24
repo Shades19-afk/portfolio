@@ -1,4 +1,4 @@
-import { advanceScroll, connectScroll, navigateTo, setReadingRanges } from './scroll.js'
+import { connectScroll, navigateTo, setReadingRanges } from './scroll.js'
 import { measureSections, resetSections, SCROLL_CONFIG, updateSections } from './sections.js'
 const get = id => document.getElementById(id)
 const canvas = get('particle-canvas')
@@ -341,7 +341,7 @@ function populateParticles() {
 
 let yaw=0,pitch=0,vx=0,vy=0,mx=0,my=0,px=0,py=0,clock=0
 const limited = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4
-let paused = false, drag = false, frame = 0, last = 0
+let paused = false, drag = false, needsFrame = false, last = 0
 let enabled = false, rendererReady = false, unavailable = false
 let dragId, progress = 0, layoutDirty = true
 let width, height, dpr, scale, painted = false
@@ -417,7 +417,6 @@ function chapterProgress(item, y) {
 }
 
 let initialHash = location.hash.slice(1)
-let visualY
 const contact = document.querySelector('.contact')
 function measure() {
   width = root.clientWidth
@@ -494,18 +493,19 @@ function measure() {
     navigateTo(initialHash, true)
     initialHash = ''
   }
-  visualY = scrollY
   layoutDirty = false
 }
 
 function stop() {
-  cancelAnimationFrame(frame)
-  frame = last = 0
+  needsFrame = false
+  last = 0
 }
 function schedule() {
-  if (!frame && enabled && !document.hidden) frame = requestAnimationFrame(draw)
+  needsFrame = enabled && !document.hidden
 }
-connectScroll(schedule)
+connectScroll((now, moved) => {
+  if (needsFrame || moved) draw(now)
+})
 
 // Use the same local coordinates for the particle plane and the decoded DOM surface.
 function updateChapter(item, index, y) {
@@ -524,11 +524,11 @@ function updateChapter(item, index, y) {
   const x = rect.width * .065 * tilt + shift * item.dx
   const ratio = 1 + shift * (item.ratio - 1)
   item.image.style.transform = `translate(${x}px,${shift * item.dy}px) rotate(${tilt * .10}rad) scale(${zoom * ratio * (1 - .32 * tilt)},${zoom * ratio * (1 + .08 * tilt)})`
-  item.image.style.setProperty('--image', fade * (1 - ease(.45, .91, detail)))
+  item.image.style.setProperty('--image', fade * (1 - ease(.40, .88, detail)))
   item.intro.forEach((line, i) => {
     const delay = .014 * i
-    const reveal = ease((index ? .28 : .655) + delay, .93 + delay, p)
-    line.style.setProperty('--reveal', reveal * (1 - ease(.04, .53, detail)))
+    const reveal = ease((index ? .46 : .65) + delay, .91 + delay, p)
+    line.style.setProperty('--reveal', reveal * (1 - ease(.08, .50, detail)))
   })
   const hideFeature = p < .83 || detail > .42
   if (item.feature.inert !== hideFeature) item.feature.inert = hideFeature
@@ -545,11 +545,11 @@ function updateChapter(item, index, y) {
 function revealStudy(item, detail, shift) {
   const study = item.demo.closest('.study')
   if (study.inert !== (detail < .55)) study.inert = detail < .55
-  item.demo.style.opacity = ease(.42, .85, detail)
+  item.demo.style.opacity = ease(.32, .83, detail)
   if (item.demo.inert !== (detail < .53)) item.demo.inert = detail < .53
-  item.article.style.setProperty('--heading', ease(.50, .91, detail))
+  item.article.style.setProperty('--heading', ease(.37, .84, detail))
   item.demo.style.transform = `scale(${.96 + .04 * shift})`
-  item.lines.forEach((line, i) => line.style.setProperty('--line', ease(.46 + i*.029, .75 + i*.029, detail)))
+  item.lines.forEach((line, i) => line.style.setProperty('--line', ease(.42 + i*.029, .74 + i*.029, detail)))
   const flow = ease(.38, .84, detail)
   if (item.steps.length) {
     item.demo.style.setProperty('--flow', flow)
@@ -579,18 +579,11 @@ function drawSignature(y, dt) {
 }
 
 function draw(now) {
-  frame = 0
+  needsFrame = false
   if (!enabled || document.hidden) return
   if (layoutDirty) measure()
-  const settledY = advanceScroll(now, visualY)
-  const settling = settledY !== undefined
   const dt = last ? Math.min(60, now - last) : 0
-  // Filter only GPU/DOM phase progress. Native scrolling owns all sticky positions.
-  const delta = scrollY - visualY
-  const scrub = !settling && Math.abs(delta) < height * SCROLL_CONFIG.jumpFraction && Math.abs(delta) > .5
-  visualY = settledY ?? (scrub ? visualY + delta * (1 - Math.exp(-(dt || 16) / SCROLL_CONFIG.dampingMs)) : scrollY)
-  const y = visualY
-  if (settling || scrub) schedule()
+  const y = scrollY
   last = now
   if (dt > 24) slowFrames++
   else slowFrames = Math.max(0, slowFrames - 1)
@@ -605,7 +598,7 @@ function draw(now) {
   if (index < 0 || (chapters[index].ready && chapters[index].progress >= .97)) {
     if (painted) gl.clear(gl.COLOR_BUFFER_BIT)
     painted = false
-    if (!frame) last = 0
+    if (!needsFrame) last = 0
     return
   }
   const item = chapters[index]

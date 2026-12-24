@@ -1,22 +1,20 @@
-﻿import { SCROLL_CONFIG as config } from './sections.js'
+import Lenis from 'lenis'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SCROLL_CONFIG as config } from './sections.js'
 
-const snap = config.snap
+gsap.registerPlugin(ScrollTrigger)
 const reduced = matchMedia(config.motionPreference)
+const desktop = matchMedia('(pointer: fine)')
+const wheel = config.wheel
 let ranges = []
-let requestFrame
-let pending = false
-let held = false
-let direction = 0
-let velocity = 0
-let lastInput = 0
-let lastPosition = scrollY
-let animation
-let wheelIntent = false
+let engine
 let updateNavigation
-let bottom
+let lastY = -1
 
 function syncNavigation() {
-  updateNavigation?.(scrollY, ranges, ranges.length ? bottom : document.documentElement.scrollHeight - innerHeight)
+  lastY = scrollY
+  updateNavigation?.(lastY, ranges, ranges.at(-1)?.end ?? document.documentElement.scrollHeight - innerHeight)
 }
 
 export function onScrollPosition(callback) {
@@ -26,110 +24,99 @@ export function onScrollPosition(callback) {
 
 export function setReadingRanges(next) {
   ranges = next
-  bottom = ranges.at(-1)?.end
+  if (engine && engine.limit !== next.at(-1)?.end) engine.resize()
   syncNavigation()
-  cancel()
+  if (ScrollTrigger.getAll().length) ScrollTrigger.refresh()
 }
 
-function cancel() {
-  animation = null
-  pending = false
-  wheelIntent = false
+function interrupt() {
+  if (engine?.isScrolling === 'smooth') engine.reset()
 }
 
-function observeScroll() {
-  const now = performance.now()
-  const delta = scrollY - lastPosition
-  lastPosition = scrollY
-  syncNavigation()
-  if (!animation && wheelIntent && delta) {
-    const elapsed = Math.max(16, now - lastInput)
-    direction = Math.sign(delta)
-    velocity = Math.abs(delta) / elapsed
-    lastInput = now
-    pending = true
-  }
-  requestFrame()
-}
-
-export function connectScroll(schedule) {
-  requestFrame = schedule
-  window.addEventListener('scroll', observeScroll, {passive:true})
-  window.addEventListener('wheel', event => {
-    if (!ranges.length || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-    cancel()
-    wheelIntent = !event.target.closest?.('#terminal-output, #palette-list')
-  }, {passive:true})
-  window.addEventListener('pointerdown', () => {
-    held = true
-    cancel()
-  }, {capture:true, passive:true})
-  for (const type of ['pointerup','pointercancel']) {
-    window.addEventListener(type, () => { held = false }, {capture:true, passive:true})
-  }
-  window.addEventListener('touchstart', () => {
-    cancel()
-    held = true
-    wheelIntent = true
-  }, {passive:true})
-  for (const type of ['touchend','touchcancel']) {
-    window.addEventListener(type, () => {
-      held = false
-      requestFrame()
-    }, {passive:true})
-  }
-  for (const type of ['keydown','popstate','hashchange','resize','blur']) {
-    window.addEventListener(type, cancel, true)
-  }
-  document.addEventListener('visibilitychange', cancel)
-}
-
-function destination(y, now) {
-  const speed = velocity * Math.exp(-(now - lastInput) / snap.quietMs)
-  if (speed > snap.velocityLimit || document.activeElement.matches('input,textarea,select,[contenteditable=true]')) return
-  const mobile = innerWidth <= config.mobileWidth
-  const radius = innerHeight * snap.proximity * (mobile ? snap.mobileScale : 1) / (1 + speed * .35)
-  let target
-  for (const {start,end} of ranges) {
-    // A reading interval is already settled. Never pull the user back into it on exit.
-    if (y >= start - 1 && y <= end + 1) return
-    const edge = direction > 0 ? start : end
-    const distance = (edge - y) * direction
-    if (distance > 1 && distance <= radius && (!target || distance < target.distance)) {
-      target = {distance, edge}
+// Shape the destination of the current gesture. No second animation or idle timer.
+function steer(data) {
+  const {event, deltaY} = data
+  if (event.type !== 'wheel' || event.ctrlKey || !deltaY ||
+      Math.abs(data.deltaX) > Math.abs(deltaY) ||
+      document.body.matches('.palette-open,.matrix-open') ||
+      event.target.closest?.('#terminal-output,#palette-list,select')) return false
+  const direction = Math.sign(deltaY)
+  const momentum = engine.targetScroll - engine.animatedScroll
+  if (momentum * direction < 0) interrupt()
+  const origin = engine.targetScroll
+  // Compress large OS wheel bursts without capping sustained fast travel.
+  const magnitude = Math.abs(deltaY)
+  const travel = magnitude <= wheel.knee ? magnitude :
+    wheel.knee + wheel.knee * Math.log1p((magnitude - wheel.knee) / wheel.knee)
+  const radius = innerHeight * wheel.proximity
+  const projected = origin + direction * travel
+  let adjustment = 0
+  for (const {start, end} of ranges) {
+    const entry = direction > 0 ? start : end
+    const exit = direction > 0 ? end : start
+    const distance = (entry - projected) * direction
+    // Catch a nearby landing gently. Fine trackpad deltas retain their resolution.
+    if (distance > 0 && distance < radius) {
+      const weight = Math.min(1, (radius - distance) / (radius * .8))
+      const pull = distance * weight * weight * (3 - 2 * weight)
+      adjustment += Math.min(pull, travel * .3)
     }
+    const proximity = Math.min(1, Math.abs(projected - exit) / radius)
+    adjustment -= travel * wheel.resistance * (1 - proximity * proximity) ** 2
   }
-  return target?.edge
+  // Resist a long queue of wheel deltas, but continue moving on every input.
+  const queued = Math.max(0, direction * momentum / innerHeight - wheel.coast)
+  data.deltaY = direction * (travel + adjustment) / (1 + queued)
 }
 
-// The WebGL ticker owns settling. Native input always takes precedence.
-export function advanceScroll(now, visualY) {
-  if (held || reduced.matches || !ranges.length) return
-  if (pending && now - lastInput >= snap.quietMs) {
-    const to = destination(scrollY, now)
-    cancel()
-    if (to !== undefined) {
-      const duration = snap.durationMs * Math.min(1, .5 + Math.abs(to - scrollY) / 260)
-      animation = {from:scrollY, visualFrom:visualY, to, start:now, duration}
+function configure() {
+  engine?.destroy()
+  engine = undefined
+  if (!reduced.matches && desktop.matches) {
+    engine = new Lenis({
+      autoRaf:false, smoothWheel:true, syncTouch:false,
+      lerp:wheel.lerp, wheelMultiplier:wheel.multiplier, virtualScroll:steer
+    })
+  }
+}
+
+export function connectScroll(render) {
+  configure()
+  reduced.addEventListener('change', configure)
+  desktop.addEventListener('change', configure)
+  for (const event of ['keydown','pointerdown','touchstart','popstate','hashchange']) {
+    window.addEventListener(event, interrupt, {capture:true, passive:true})
+  }
+  window.addEventListener('blur', interrupt)
+  document.addEventListener('visibilitychange', interrupt)
+  let clock = 0
+  gsap.ticker.add((time, elapsed) => {
+    if (document.hidden) return
+    // Limit catch-up after a cold GPU frame. All layers follow the same painted pixel.
+    clock += Math.min(elapsed, 48)
+    // Browser history, scrollbar drags and focus can move the page mid-coast.
+    if (engine && Math.abs(engine.animatedScroll - scrollY) > 1) engine.reset()
+    engine?.raf(clock)
+    const moved = lastY !== scrollY
+    if (moved) {
+      syncNavigation()
+      ScrollTrigger.update()
     }
-  }
-  if (pending) requestFrame()
-  if (animation) {
-    const {from,visualFrom,to,start,duration} = animation
-    const t = Math.min(1, (now - start) / duration)
-    const eased = t * t * (3 - 2*t)
-    window.scrollTo({top:from + (to - from) * eased, behavior:'instant'})
-    if (t === 1) animation = null
-    return visualFrom + (to - visualFrom) * eased
-  }
+    render(clock, moved)
+  }, false, true)
 }
 
 export function navigateTo(id, instant = false) {
   const element = document.getElementById(id)
   if (!element) return
-  cancel()
+  engine?.reset()
   const point = ranges.find(range => range.id === id)
   const offset = element.matches('.landing, .study') ? config.headerOffset : 0
   const top = id === 'top' ? 0 : point?.start ?? element.getBoundingClientRect().top + scrollY - offset
-  window.scrollTo({top, behavior: instant || reduced.matches ? 'instant' : 'smooth'})
+  if (engine) {
+    engine.scrollTo(top, {immediate:instant, duration:Math.min(1.35, .42 + Math.abs(top - scrollY) / 6600),
+      easing:t => t * t * (3 - 2 * t)})
+  } else {
+    window.scrollTo({top, behavior:instant || reduced.matches ? 'instant' : 'smooth'})
+  }
 }

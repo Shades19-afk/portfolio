@@ -1,3 +1,5 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { toggleParticles } from "./sculpture.js";
 import { navigateTo, onScrollPosition } from "./scroll.js";
 import { SCROLL_CONFIG } from "./sections.js";
@@ -62,29 +64,20 @@ $$(".nav-links a").forEach(link => link.addEventListener("click", () => {
   $("#menu-trigger").setAttribute("aria-expanded", "false");
 }));
 
-const statsObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const el = entry.target;
-    const target = Number(el.dataset.count);
-    const suffix = el.dataset.suffix || "";
-    if (reducedMotion) {
-      el.textContent = `${target}${suffix}`;
-    } else {
-      const start = performance.now();
-      const duration = 900;
-      function tick(now) {
-        const progressValue = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progressValue, 3);
-        el.textContent = `${Math.round(target * eased)}${suffix}`;
-        if (progressValue < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+  const counters = $$("[data-count]");
+  const render = progress => {
+    for (const el of counters) {
+      const text = Math.round(Number(el.dataset.count) * progress) + (el.dataset.suffix || "");
+      if (el.textContent !== text) el.textContent = text;
     }
-    statsObserver.unobserve(el);
+  };
+  ScrollTrigger.create({
+    trigger: ".stats-strip", start: "top bottom", end: "center 68%",
+    onUpdate: self => render(1 - (1 - self.progress) ** 3)
   });
-}, { threshold: 0.5 });
-$$("[data-count]").forEach(el => statsObserver.observe(el));
+  return () => render(1);
+});
 
 if (window.matchMedia("(pointer: fine)").matches && !reducedMotion) {
   $$(".magnetic").forEach(button => {
@@ -277,7 +270,7 @@ $("#copy-email").addEventListener("click", async event => {
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 1800);
 });
-$("#back-to-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
+$("#back-to-top").addEventListener("click", () => navigateTo("top"));
 
 // Command palette
 const paletteBackdrop = $("#palette-backdrop");
@@ -304,7 +297,7 @@ const paletteCommands = [
   { label: "Pause animations", action: () => toggleParticles() },
   { label: "Open terminal", action: () => navigateTo("terminal") },
   { label: "Toggle theme", action: () => document.documentElement.classList.toggle("light-theme") },
-  { label: "Open mathematical playground", action: () => window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" }) }
+  { label: "Open mathematical playground", action: () => navigateTo("top") }
 ];
 
 function fuzzyMatch(text, query) {
@@ -386,7 +379,7 @@ window.addEventListener("keydown", event => {
 });
 
 // Matrix easter egg
-let matrixFrame = 0;
+let matrixFrame;
 function openMatrix() {
   const overlay = $("#matrix-overlay");
   overlay.classList.add("open");
@@ -409,12 +402,13 @@ function openMatrix() {
       if (drops[i] * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
       drops[i]++;
     }
-    if (overlay.classList.contains("open")) matrixFrame = requestAnimationFrame(drawMatrix);
+
   }
-  drawMatrix();
+  matrixFrame = drawMatrix;
+  gsap.ticker.add(matrixFrame);
 }
 function closeMatrix() {
-  cancelAnimationFrame(matrixFrame);
+  gsap.ticker.remove(matrixFrame);
   $("#matrix-overlay").classList.remove("open");
   $("#matrix-overlay").setAttribute("aria-hidden", "true");
   document.body.classList.remove("matrix-open");
