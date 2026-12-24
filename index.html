@@ -11,6 +11,7 @@
   <meta property="og:description" content="Machine learning, AI engineering and full-stack development.">
   <meta property="og:type" content="website">
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/documind.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
   {
@@ -41,9 +42,9 @@
       <div class="nav-links" id="nav-links">
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
-        <a href="#experience">Experience</a>
         <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Connect</a>
         <span class="nav-indicator" id="nav-indicator"></span>
       </div>
       <button class="palette-trigger" id="palette-trigger" type="button" aria-haspopup="dialog">
@@ -57,46 +58,227 @@
   </header>
 
   <main>
-    <section class="hero section-shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="availability"><span></span>Open to internships</div>
-        <h1 id="hero-title"><span>Shabd</span> <span>Srivastava<i class="period"></i></span></h1>
-        <p class="hero-role">ML Engineer <em>&amp;</em> Full Stack Developer</p>
-        <p class="hero-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6M22 9v7"/></svg>Information Technology at IIEST Shibpur, India</p>
-        <div class="hero-actions">
-          <a class="button button-primary magnetic" href="#projects">View projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
-          <a class="button magnetic" href="/Shabd_Srivastava_Resume.pdf" download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6zm0 0v4h4M8.5 13h7M8.5 17h7"/></svg>
-            Download résumé
-          </a>
-        </div>
-      </div>
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+    <article class="chapter" data-project="documind" aria-labelledby="documind-title">
+      <div class="journey">
+        <span id="projects" class="landing" aria-hidden="true"></span>
+        <div class="stage">
+        <section class="hero section-shell" aria-labelledby="hero-title">
+          <div class="hero-mask">
+          <div class="hero-copy">
+            <div class="availability"><span></span>Open to internships</div>
+            <h1 id="hero-title"><span>Shabd</span> <span>Srivastava<i class="period"></i></span></h1>
+            <p class="hero-role">ML Engineer <em>&amp;</em> Full Stack Developer</p>
+            <p class="hero-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6M22 9v7"/></svg>Information Technology at IIEST Shibpur, India</p>
+            <div class="hero-actions">
+              <a class="button button-primary magnetic" href="#projects">View projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a class="button magnetic" href="/Shabd_Srivastava_Resume.pdf" download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6zm0 0v4h4M8.5 13h7M8.5 17h7"/></svg>
+                Download résumé
+              </a>
+            </div>
+          </div>
 
-      <div class="sculpture" id="sculpture" aria-label="Interactive three-dimensional mathematical particle sculpture">
-        <canvas id="particle-canvas"></canvas>
-        <span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Drag to rotate</span>
-        <div class="particle-grid" aria-hidden="true"></div>
-        <div class="sculpture-controls">
-          <button id="previous" aria-label="Previous shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button id="pick" aria-expanded="false" aria-controls="shapes"><span id="shape-index">01</span><span id="shape-name">Torus knot</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-          <div id="shapes" hidden></div>
-          <button id="next" aria-label="Next shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button id="particle-toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
-          <label hidden>
-            <span class="sr-only">Particle shape</span>
-            <select id="shape-select">
-              <option value="torus">Torus knot</option>
-              <option value="mobius">Möbius strip</option>
-              <option value="lorenz">Lorenz attractor</option>
-              <option value="dna">DNA double helix</option>
-              <option value="infinity">Infinity knot</option>
-              <option value="neural">Neural network</option>
-            </select>
-          </label>
-          
+          </div>
+          <div class="sculpture" id="sculpture" aria-label="Interactive three-dimensional mathematical particle sculpture">
+            <div class="sculpture-drag" aria-hidden="true"></div>
+            <span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Drag to rotate</span>
+            <div class="particle-grid" aria-hidden="true"></div>
+            <div class="sculpture-controls">
+              <button id="previous" aria-label="Previous shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button id="pick" aria-expanded="false" aria-controls="shapes"><span id="shape-index">01</span><span id="shape-name">Torus knot</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+              <div id="shapes" hidden></div>
+              <button id="next" aria-label="Next shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button id="particle-toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+              <label hidden>
+                <span class="sr-only">Particle shape</span>
+                <select id="shape-select">
+                  <option value="torus">Torus knot</option>
+                  <option value="mobius">Möbius strip</option>
+                  <option value="lorenz">Lorenz attractor</option>
+                  <option value="dna">DNA double helix</option>
+                  <option value="infinity">Infinity knot</option>
+                  <option value="neural">Neural network</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </section>
+          <section class="feature section-shell">
+            <div class="intro">
+              <div class="line-mask"><p class="category">01 &nbsp; / &nbsp; AI document intelligence</p></div>
+              <div class="line-mask"><h2 id="documind-title">DocuMind</h2></div>
+              <div class="line-mask"><p class="description">Turn dense PDFs into summaries, study notes, and flashcards.</p></div>
+              <div class="line-mask"><p class="stack">Next.js · TypeScript · Supabase · OpenRouter</p></div>
+              <div class="line-mask"><div class="actions">
+                <a class="button button-primary" href="https://documind-oam2.vercel.app/" target="_blank" rel="noreferrer">Open project ↗</a>
+                <a class="button" href="#documind">Explore case study ↓</a>
+              </div></div>
+            </div>
+            <div class="preview">
+              <img src="/documind.webp" width="1514" height="768" alt="DocuMind in dark mode with an Alpine Forest study summary" fetchpriority="high">
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+      <div class="reading-track" data-reading-chapter="documindEngineering">
+        <section class="study section-shell" id="documind" tabindex="-1">
+          <h3>DocuMind <span>/ Engineering</span></h3>
+          <div class="project-detail">
+              <div class="doc-pipeline" data-viz="documind">
+                <div class="pipeline-steps">
+                  <div class="pipeline-step active">PDF upload</div><div class="pipeline-step">Text extraction</div><div class="pipeline-step">Chunking</div><div class="pipeline-step">LLM processing</div><div class="pipeline-step">Structured output</div>
+                </div>
+                <div class="doc-demo">
+                  <div class="doc-tabs" role="group" aria-label="Study format">
+                    <button type="button" class="active" data-doc-tab="summary">Summary</button>
+                    <button type="button" data-doc-tab="flashcards">Flashcards</button>
+                    <button type="button" data-doc-tab="notes">Study notes</button>
+                  </div>
+                  <div class="doc-output" id="doc-output">
+                    <b>Demonstration summary</b>
+                    <p>Chunked document content is grouped by meaning, sent through a structured generation workflow, and returned as reusable study material.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="project-copy">
+                <p class="case-label">Problem</p>
+                <p>Dense documents are difficult to review consistently without losing the structure of the source material.</p>
+                <p class="case-label">Technical approach</p>
+                <p>PDF text extraction, semantic chunking, structured LLM requests and persistent Supabase-backed output.</p>
+                <p class="case-label">Key decisions</p>
+                <p>Typed responses, explicit loading and retry states, and clear separation between extraction, generation and presentation.</p>
+                <p class="result">3 study formats</p>
+                <div class="project-links">
+                  <a href="https://documind-oam2.vercel.app/" target="_blank" rel="noreferrer">Live demo ↗</a>
+                  <a href="https://github.com/Shades19-afk/documind" target="_blank" rel="noreferrer">Source code ↗</a>
+                </div>
+              </div>
+            </div>
+        </section>
+      </div>
+    </article>
+
+    <article class="chapter" data-project="shawty" aria-labelledby="shawty-title">
+      <div class="journey">
+        <span id="shawty" class="landing" aria-hidden="true"></span>
+        <div class="stage">
+
+          <section class="feature section-shell">
+            <div class="intro">
+              <div class="line-mask"><p class="category">02 &nbsp; / &nbsp; Distributed systems / Backend engineering</p></div>
+              <div class="line-mask"><h2 id="shawty-title">Shawty</h2></div>
+              <div class="line-mask"><p class="description">Short links with shared caching, rate limits and click analytics across replicas.</p></div>
+              <div class="line-mask"><p class="stack">TypeScript · PostgreSQL · Redis · Docker</p></div>
+              <div class="line-mask"><div class="actions">
+                <a class="button button-primary" href="https://github.com/Shades19-afk/Shawty" target="_blank" rel="noreferrer">Open project ↗</a>
+                <a class="button" href="#shawty-case">Explore case study ↓</a>
+              </div></div>
+            </div>
+            <div class="preview">
+              <img src="/shawty.png" width="1440" height="822" alt="Shawty’s README showing the URL shortener architecture" >
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="reading-track" data-reading-chapter="shawtyEngineering">
+        <section class="study section-shell" id="shawty-case" tabindex="-1">
+          <h3>Shawty <span>/ Engineering</span></h3>
+          <div class="project-detail">
+              <div class="architecture-panel" data-viz="shawty">
+                <div class="architecture-grid"><svg class="routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 50H90M50 50L70 16L90 50M50 50L70 84"/></svg>
+                  <div class="arch-node client">Client</div>
+                  <div class="arch-node lb">Load balancer</div>
+                  <div class="arch-node app">Application<span>× replicas</span></div>
+                  <div class="arch-node cache">Redis cache</div>
+                  <div class="arch-node db">PostgreSQL</div>
+                  <div class="arch-node analytics">Async analytics</div>
+                </div>
+                <div class="packet-layer" aria-hidden="true"></div>
+                <div class="simulation-controls" aria-label="Illustrative Shawty simulation">
+                  <button type="button" data-mode="send">Send request</button>
+                  <button type="button" data-mode="hit">Cache hit</button>
+                  <button type="button" data-mode="miss">Cache miss</button>
+                  <button type="button" data-mode="redis">Redis unavailable</button>
+                  <button type="button" data-mode="db">Database fallback</button>
+                </div>
+                <div class="simulation-status" aria-live="polite">Illustrative simulation — no live network</div>
+              </div>
+              <div class="project-copy">
+                <p class="case-label">Problem</p>
+                <p>A URL shortener should remain fast and dependable while handling repeated reads, constrained writes and redirect traffic.</p>
+                <p class="case-label">Technical approach</p>
+                <p>Redis-backed caching, rate limiting, asynchronous analytics and Dockerized application replicas behind Nginx.</p>
+                <p class="case-label">Key decisions</p>
+                <p>Cache reads with database fallback, keep analytics outside the redirect path, and use bounded retry behavior for infrastructure failures.</p>
+                <p class="result">47 automated tests</p>
+                <div class="project-links">
+                  <a href="https://github.com/Shades19-afk/Shawty" target="_blank" rel="noreferrer">Source code ↗</a>
+                </div>
+              </div>
+            </div>
+        </section>
+      </div>
+    </article>
+
+    <article class="chapter" data-project="disease" aria-labelledby="disease-title">
+      <div class="journey">
+        <span id="diseasedetect" class="landing" aria-hidden="true"></span>
+        <div class="stage">
+
+          <section class="feature section-shell">
+            <div class="intro">
+              <div class="line-mask"><p class="category">03 &nbsp; / &nbsp; Machine learning / Computer vision</p></div>
+              <div class="line-mask"><h2 id="disease-title">DiseaseDetect</h2></div>
+              <div class="line-mask"><p class="description">Classify chest X-rays and see which regions informed the prediction.</p></div>
+              <div class="line-mask"><p class="stack">Python · TensorFlow · Keras · DenseNet121</p></div>
+              <div class="line-mask"><div class="actions">
+                <a class="button button-primary" href="https://huggingface.co/spaces/Shades19/disease-detect" target="_blank" rel="noreferrer">Open project ↗</a>
+                <a class="button" href="#diseasedetect-case">Explore case study ↓</a>
+              </div></div>
+            </div>
+            <div class="preview">
+              <img src="/disease.png" width="1440" height="822" alt="DiseaseDetect chest X-ray classifier" >
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="reading-track" data-reading-chapter="diseaseDetectEngineering">
+        <section class="study section-shell" id="diseasedetect-case" tabindex="-1">
+          <h3>DiseaseDetect <span>/ Engineering</span></h3>
+          <div class="project-detail">
+              <div class="ml-pipeline" data-viz="disease">
+                <div class="ml-stage image-stage">
+                  <div class="xray-mark"></div><span>Preprocessing</span>
+                </div>
+                <div class="ml-arrow">→</div>
+                <div class="ml-stage">
+                  <div class="network-layers"><i></i><i></i><i></i><i></i></div>
+                  <span>DenseNet121</span>
+                </div>
+                <div class="ml-arrow">→</div>
+                <button type="button" class="ml-stage grad-stage" aria-pressed="true" title="Toggle activation overlay">
+                  <div class="heatmap"></div><span>Grad-CAM ↻</span>
+                </button>
+                <div class="roc-card"><b>Reported evaluation</b><strong>92%</strong><span>ROC-AUC</span></div>
+              </div>
+              <div class="project-copy">
+                <p class="case-label">Problem</p>
+                <p>Automated medical-image classification should expose both a model result and an understandable basis for that result.</p>
+                <p class="case-label">Technical approach</p>
+                <p>TensorFlow/Keras DenseNet121 workflow with image preprocessing, reproducible evaluation and Grad-CAM interpretation.</p>
+                <p class="case-label">Key decisions</p>
+                <p>Present model performance and visual explanations together while avoiding unsupported medical predictions.</p>
+                <p class="result">92% ROC-AUC</p>
+                <div class="project-links">
+                  <a href="https://huggingface.co/spaces/Shades19/disease-detect" target="_blank" rel="noreferrer">Live demo ↗</a>
+                  <a href="https://github.com/Shades19-afk/DiseaseDetection" target="_blank" rel="noreferrer">Source code ↗</a>
+                </div>
+              </div>
+            </div>
+        </section>
+      </div>
+    </article>
 
     <section class="stats-strip" aria-label="Verified project highlights">
       <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-9h5"/></svg><strong data-count="92" data-suffix="%">92%</strong><div><b>ROC-AUC</b><span>DiseaseDetect</span></div></article>
@@ -104,207 +286,84 @@
       <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></svg><strong data-count="47">47</strong><div><b>Automated tests</b><span>Shawty</span></div></article>
     </section>
 
-    <section class="projects section-shell" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading reveal">
-        <div><span class="section-index">01</span><h2 id="projects-title">Selected projects</h2></div>
-        <span class="section-line"></span>
-      </div>
-
-      <div class="project-list">
-        <article class="project-row reveal" data-project="shawty">
-          <button class="project-summary" type="button" aria-expanded="false">
-            <span class="project-number">01</span>
-            <span class="project-name">Shawty</span>
-            <span class="project-domain">Distributed systems / Backend engineering</span>
-            <span class="project-description">Caching, rate limiting and reliable redirects.</span>
-            <span class="project-stack">TypeScript · PostgreSQL · Redis · Docker</span>
-            <span class="project-expand" aria-hidden="true">+</span>
-          </button>
-          <div class="project-detail">
-            <div class="architecture-panel" data-viz="shawty">
-              <div class="architecture-grid"><svg class="routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 50H90M50 50L70 16L90 50M50 50L70 84"/></svg>
-                <div class="arch-node client">Client</div>
-                <div class="arch-node lb">Load balancer</div>
-                <div class="arch-node app">Application<span>× replicas</span></div>
-                <div class="arch-node cache">Redis cache</div>
-                <div class="arch-node db">PostgreSQL</div>
-                <div class="arch-node analytics">Async analytics</div>
-              </div>
-              <div class="packet-layer" aria-hidden="true"></div>
-              <div class="simulation-controls" aria-label="Illustrative Shawty simulation">
-                <button type="button" data-mode="send">Send request</button>
-                <button type="button" data-mode="hit">Cache hit</button>
-                <button type="button" data-mode="miss">Cache miss</button>
-                <button type="button" data-mode="redis">Redis unavailable</button>
-                <button type="button" data-mode="db">Database fallback</button>
-              </div>
-              <div class="simulation-status" aria-live="polite">Illustrative simulation — no live network</div>
-            </div>
-            <div class="project-copy">
-              <p class="case-label">Problem</p>
-              <p>A URL shortener should remain fast and dependable while handling repeated reads, constrained writes and redirect traffic.</p>
-              <p class="case-label">Technical approach</p>
-              <p>Redis-backed caching, rate limiting, asynchronous analytics and Dockerized application replicas behind Nginx.</p>
-              <p class="case-label">Key decisions</p>
-              <p>Cache reads with database fallback, keep analytics outside the redirect path, and use bounded retry behavior for infrastructure failures.</p>
-              <div class="project-links">
-                <a href="https://github.com/Shades19-afk/Shawty" target="_blank" rel="noreferrer">Source code ↗</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="project-row reveal" data-project="documind">
-          <button class="project-summary" type="button" aria-expanded="false">
-            <span class="project-number">02</span>
-            <span class="project-name">DocuMind</span>
-            <span class="project-domain">AI document intelligence</span>
-            <span class="project-description">Turn documents into structured study material.</span>
-            <span class="project-stack">Next.js · TypeScript · Supabase · OpenRouter</span>
-            <span class="project-expand" aria-hidden="true">+</span>
-          </button>
-          <div class="project-detail">
-            <div class="doc-pipeline" data-viz="documind">
-              <div class="pipeline-steps">
-                <div class="pipeline-step active">PDF upload</div><div class="pipeline-step">Text extraction</div><div class="pipeline-step">Chunking</div><div class="pipeline-step">LLM processing</div><div class="pipeline-step">Structured output</div>
-              </div>
-              <div class="doc-demo">
-                <div class="doc-tabs" role="tablist">
-                  <button type="button" class="active" data-doc-tab="summary">Summary</button>
-                  <button type="button" data-doc-tab="flashcards">Flashcards</button>
-                  <button type="button" data-doc-tab="notes">Study notes</button>
-                </div>
-                <div class="doc-output" id="doc-output">
-                  <b>Demonstration summary</b>
-                  <p>Chunked document content is grouped by meaning, sent through a structured generation workflow, and returned as reusable study material.</p>
-                </div>
-              </div>
-            </div>
-            <div class="project-copy">
-              <p class="case-label">Problem</p>
-              <p>Dense documents are difficult to review consistently without losing the structure of the source material.</p>
-              <p class="case-label">Technical approach</p>
-              <p>PDF text extraction, semantic chunking, structured LLM requests and persistent Supabase-backed output.</p>
-              <p class="case-label">Key decisions</p>
-              <p>Typed responses, explicit loading and retry states, and clear separation between extraction, generation and presentation.</p>
-              <div class="project-links">
-                <a href="https://documind-oam2.vercel.app/" target="_blank" rel="noreferrer">Live demo ↗</a>
-                <a href="https://github.com/Shades19-afk/documind" target="_blank" rel="noreferrer">Source code ↗</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="project-row reveal" data-project="disease">
-          <button class="project-summary" type="button" aria-expanded="false">
-            <span class="project-number">03</span>
-            <span class="project-name">DiseaseDetect</span>
-            <span class="project-domain">Machine learning / Computer vision</span>
-            <span class="project-description">Explainable medical-image classification.</span>
-            <span class="project-stack">Python · TensorFlow · Keras · DenseNet121</span>
-            <span class="project-expand" aria-hidden="true">+</span>
-          </button>
-          <div class="project-detail">
-            <div class="ml-pipeline" data-viz="disease">
-              <div class="ml-stage image-stage">
-                <div class="xray-mark"></div><span>Preprocessing</span>
-              </div>
-              <div class="ml-arrow">→</div>
-              <div class="ml-stage">
-                <div class="network-layers"><i></i><i></i><i></i><i></i></div>
-                <span>DenseNet121</span>
-              </div>
-              <div class="ml-arrow">→</div>
-              <button type="button" class="ml-stage grad-stage" aria-pressed="true" title="Toggle activation overlay">
-                <div class="heatmap"></div><span>Grad-CAM ↻</span>
-              </button>
-              <div class="roc-card"><b>Reported evaluation</b><strong>92%</strong><span>ROC-AUC</span></div>
-            </div>
-            <div class="project-copy">
-              <p class="case-label">Problem</p>
-              <p>Automated medical-image classification should expose both a model result and an understandable basis for that result.</p>
-              <p class="case-label">Technical approach</p>
-              <p>TensorFlow/Keras DenseNet121 workflow with image preprocessing, reproducible evaluation and Grad-CAM interpretation.</p>
-              <p class="case-label">Key decisions</p>
-              <p>Present model performance and visual explanations together while avoiding unsupported medical predictions.</p>
-              <div class="project-links">
-                <a href="https://huggingface.co/spaces/Shades19/disease-detect" target="_blank" rel="noreferrer">Live demo ↗</a>
-                <a href="https://github.com/Shades19-afk/DiseaseDetection" target="_blank" rel="noreferrer">Source code ↗</a>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="about section-shell" id="about" aria-labelledby="about-title">
-      <div class="section-heading reveal">
-        <div><span class="section-index">02</span><h2 id="about-title">About</h2></div>
-        <span class="section-line"></span>
-      </div>
-      <div class="about-grid">
-        <div class="about-copy reveal">
-          <p class="about-lead">I'm Shabd, an Information Technology student at IIEST Shibpur.</p>
-          <p>I'm interested in the engineering behind intelligent systems, from training machine learning models to designing the infrastructure that serves them.</p>
-          <p>Most of what I know, I learned by building things, breaking them and figuring out why.</p>
+    <div class="reading-track" data-reading-chapter="about">
+      <section class="about section-shell" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <div><span class="section-index">02</span><h2 id="about-title">About</h2></div>
+          <span class="section-line"></span>
         </div>
-        <div class="terminal reveal" id="terminal">
-          <div class="terminal-bar"><div class="terminal-dots"><span></span><span></span><span></span></div><span>shabd@portfolio:~</span></div>
-          <div class="terminal-output" id="terminal-output" aria-live="polite">
-            <p>Type <button class="inline-command" data-command="help">help</button> to explore.</p>
+        <div class="about-grid">
+          <div class="about-copy">
+            <p class="about-lead">I'm Shabd, an Information Technology student at IIEST Shibpur.</p>
+            <p>I'm interested in the engineering behind intelligent systems, from training machine learning models to designing the infrastructure that serves them.</p>
+            <p>Most of what I know, I learned by building things, breaking them and figuring out why.</p>
           </div>
-          <form class="terminal-input-row" id="terminal-form">
-            <label for="terminal-input">shabd@portfolio:~$</label>
-            <input id="terminal-input" autocomplete="off" spellcheck="false" aria-label="Terminal command">
-          </form>
+          <div class="terminal" id="terminal">
+            <div class="terminal-bar"><div class="terminal-dots"><span></span><span></span><span></span></div><span>shabd@portfolio:~</span></div>
+            <div class="terminal-output" id="terminal-output" aria-live="polite">
+              <p class="command">whoami</p>
+              <p class="response">Shabd Srivastava · IIEST Shibpur</p>
+              <p class="command">projects</p>
+              <p class="response">DocuMind      / document intelligence<br>Shawty        / distributed systems<br>DiseaseDetect / computer vision</p>
+              <p>Try <button class="inline-command" data-command="skills">skills</button>, <button class="inline-command" data-command="matrix">matrix</button> or <button class="inline-command" data-command="help">help</button>.</p>
+            </div>
+            <form class="terminal-input-row" id="terminal-form">
+              <label for="terminal-input">shabd@portfolio:~$</label>
+              <input id="terminal-input" placeholder="Enter a command" autocomplete="off" spellcheck="false" aria-label="Terminal command">
+            </form>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="experience section-shell" id="experience" aria-labelledby="experience-title">
-      <div class="section-heading reveal">
-        <div><span class="section-index">03</span><h2 id="experience-title">Experience &amp; education</h2></div>
-        <span class="section-line"></span>
-      </div>
-      <div class="timeline">
-        <article class="timeline-entry reveal"><time>2024 — Present</time><div><h3>Web Development Associate</h3><p>Rebeca, Annual Fest · IIEST Shibpur</p></div></article>
-        <article class="timeline-entry reveal"><time>2024 — Present</time><div><h3>B.Tech in Information Technology</h3><p>IIEST Shibpur</p></div></article>
-        <article class="timeline-entry reveal"><time>2023 — 2024</time><div><h3>Independent builder</h3><p>AI and full-stack development</p></div></article>
-      </div>
-    </section>
-
-    <section class="skills section-shell" id="skills" aria-labelledby="skills-title">
-      <div class="section-heading reveal">
-        <div><span class="section-index">04</span><h2 id="skills-title">Skills</h2></div>
-        <span class="section-line"></span>
-      </div>
-      <div class="skills-toolbar reveal">
-        <div class="domain-filters" aria-label="Filter technologies">
-          <button type="button" class="active" data-filter="all">All</button>
-          <button type="button" data-filter="programming">Programming</button>
-          <button type="button" data-filter="ml">Machine learning</button>
-          <button type="button" data-filter="frontend">Frontend</button>
-          <button type="button" data-filter="backend">Backend</button>
-          <button type="button" data-filter="infra">Infrastructure</button>
+    <div class="reading-track" data-reading-chapter="skills">
+      <section class="skills section-shell" id="skills" aria-labelledby="skills-title">
+        <div class="section-heading">
+          <div><span class="section-index">03</span><h2 id="skills-title">Skills</h2></div>
+          <span class="section-line"></span>
         </div>
-        <button class="view-toggle" id="view-toggle" type="button" aria-pressed="false">List view</button>
-      </div>
-      <div class="technology-map reveal" id="technology-map">
-        <div class="tech-group" data-domain="programming" style="--tx:-120px;--ty:-40px"><span>Programming</span><button data-projects="DiseaseDetect">Python</button><button data-projects="Shawty · DocuMind">TypeScript</button><button data-projects="DocuMind">JavaScript</button></div>
-        <div class="tech-group" data-domain="ml" style="--tx:20px;--ty:-150px"><span>Machine learning</span><button data-projects="DiseaseDetect">TensorFlow</button><button data-projects="DiseaseDetect">Keras</button><button data-projects="DiseaseDetect">Deep Learning</button><button data-projects="DiseaseDetect">Computer Vision</button><button data-projects="DocuMind">LLM Applications</button></div>
-        <div class="tech-group" data-domain="frontend" style="--tx:150px;--ty:-20px"><span>Frontend</span><button data-projects="DocuMind">React</button><button data-projects="DocuMind">Next.js</button></div>
-        <div class="tech-group" data-domain="backend" style="--tx:-145px;--ty:120px"><span>Backend</span><button data-projects="Shawty">Node.js</button><button data-projects="Shawty">REST APIs</button><button data-projects="Shawty">PostgreSQL</button><button data-projects="Shawty">Redis</button></div>
-        <div class="tech-group" data-domain="infra" style="--tx:130px;--ty:130px"><span>Infrastructure</span><button data-projects="Shawty">Docker</button><button data-projects="Shawty · DocuMind · DiseaseDetect">Git</button><button data-projects="DocuMind · DiseaseDetect">Cloud Deployment</button><button data-projects="Shawty">System Design</button><button data-projects="Shawty">Observability</button></div>
-        <svg class="map-lines" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><path d="M500 270L170 150M500 270V90M500 270L830 150M500 270L245 400M500 270L755 400"/></svg>
-        <div class="tech-inspector" id="tech-inspector" aria-live="polite">Select a technology to inspect where it was used.</div>
-      </div>
-    </section>
+        <div class="skills-toolbar">
+          <div class="domain-filters" aria-label="Filter technologies">
+            <button type="button" class="active" data-filter="all">All</button>
+            <button type="button" data-filter="programming">Programming</button>
+            <button type="button" data-filter="ml">Machine learning</button>
+            <button type="button" data-filter="frontend">Frontend</button>
+            <button type="button" data-filter="backend">Backend</button>
+            <button type="button" data-filter="infra">Infrastructure</button>
+          </div>
+          <button class="view-toggle" id="view-toggle" type="button" aria-pressed="false">List view</button>
+        </div>
+        <div class="technology-map" id="technology-map">
+          <div class="tech-group" data-domain="programming" style="--tx:-120px;--ty:-40px"><span>Programming</span><button data-projects="DiseaseDetect">Python</button><button data-projects="Shawty · DocuMind">TypeScript</button><button data-projects="DocuMind">JavaScript</button></div>
+          <div class="tech-group" data-domain="ml" style="--tx:20px;--ty:-150px"><span>Machine learning</span><button data-projects="DiseaseDetect">TensorFlow</button><button data-projects="DiseaseDetect">Keras</button><button data-projects="DiseaseDetect">Deep Learning</button><button data-projects="DiseaseDetect">Computer Vision</button><button data-projects="DocuMind">LLM Applications</button></div>
+          <div class="tech-group" data-domain="frontend" style="--tx:150px;--ty:-20px"><span>Frontend</span><button data-projects="DocuMind">React</button><button data-projects="DocuMind">Next.js</button></div>
+          <div class="tech-group" data-domain="backend" style="--tx:-145px;--ty:120px"><span>Backend</span><button data-projects="Shawty">Node.js</button><button data-projects="Shawty">REST APIs</button><button data-projects="Shawty">PostgreSQL</button><button data-projects="Shawty">Redis</button></div>
+          <div class="tech-group" data-domain="infra" style="--tx:130px;--ty:130px"><span>Infrastructure</span><button data-projects="Shawty">Docker</button><button data-projects="Shawty · DocuMind · DiseaseDetect">Git</button><button data-projects="DocuMind · DiseaseDetect">Cloud Deployment</button><button data-projects="Shawty">System Design</button><button data-projects="Shawty">Observability</button></div>
+          <svg class="map-lines" aria-hidden="true"></svg>
+          <div class="tech-inspector" id="tech-inspector" aria-live="polite">Select a technology to inspect where it was used.</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="reading-track" data-reading-chapter="experience">
+      <section class="experience section-shell" id="experience" aria-labelledby="experience-title">
+        <div class="section-heading">
+          <div><span class="section-index">04</span><h2 id="experience-title">Experience &amp; education</h2></div>
+          <span class="section-line"></span>
+        </div>
+        <div class="timeline">
+          <article class="timeline-entry"><time>2024 — Present</time><div><h3>Web Development Associate</h3><p>Rebeca, Annual Fest · IIEST Shibpur</p></div></article>
+          <article class="timeline-entry"><time>2024 — Present</time><div><h3>B.Tech in Information Technology</h3><p>IIEST Shibpur</p></div></article>
+          <article class="timeline-entry"><time>2023 — 2024</time><div><h3>Independent builder</h3><p>AI and full-stack development</p></div></article>
+        </div>
+      </section>
+    </div>
 
     <section class="contact section-shell" id="contact" aria-labelledby="contact-title">
-      <canvas id="contact-canvas" aria-hidden="true"></canvas>
-      <div class="contact-copy reveal">
-        <span class="section-index">05</span>
-        <h2 id="contact-title">Let's build<br>something useful.</h2>
+      <div class="signature" aria-hidden="true"><img src="/mark.svg" alt=""></div>
+      <div class="contact-copy">
+        <span class="section-index">05 &nbsp; / &nbsp; Connect</span>
+        <h2 id="contact-title">Let's build<br>something<br><em>useful.</em></h2>
         <p>Open to internships, engineering opportunities and interesting collaborations.</p>
         <div class="contact-actions">
           <button type="button" id="copy-email" data-email="shabdsrivastava19@gmail.com">Copy email <span>↗</span></button>
@@ -312,7 +371,7 @@
         </div>
         <div class="copied-toast" id="copied-toast" role="status">Email copied</div>
       </div>
-      <div class="contact-links reveal">
+      <div class="contact-links">
         <a href="mailto:shabdsrivastava19@gmail.com"><span>Email</span><b>shabdsrivastava19@gmail.com</b></a>
         <a href="tel:+918736914818"><span>Phone</span><b>+91 87369 14818</b></a>
         <a href="https://github.com/Shades19-afk" target="_blank" rel="noreferrer"><span>GitHub</span><b>Shades19-afk</b></a>

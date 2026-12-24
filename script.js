@@ -1,25 +1,30 @@
 import { toggleParticles } from "./sculpture.js";
+import { navigateTo, onScrollPosition } from "./scroll.js";
+import { SCROLL_CONFIG } from "./sections.js";
 import resumeUrl from "./Shabd_Srivastava_Resume.pdf?url";
 document.querySelectorAll("a[download]").forEach(link => link.href = resumeUrl);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
+document.documentElement.style.setProperty("--scroll-header-offset", `${SCROLL_CONFIG.headerOffset}px`);
 const header = $(".site-header");
 const progress = $("#scroll-progress");
 
-function updateScroll() {
-  header.classList.toggle("scrolled", window.scrollY > 24);
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+const navSections = ["projects", "about", "skills", "experience", "contact"].map(id => ({ id, el: document.getElementById(id) }));
+let activeSection;
+function updateScroll(y, ranges, max) {
 
-  const sections = ["projects", "about", "experience", "skills", "contact"]
-    .map(id => ({ id, el: document.getElementById(id) }))
-    .filter(item => item.el);
   let active = null;
-  for (const item of sections) {
-    if (item.el.getBoundingClientRect().top < window.innerHeight * 0.42) active = item.id;
+  for (const item of navSections) {
+    const start = ranges.find(range => range.id === item.id)?.start;
+    const distance = start === undefined ? item.el.getBoundingClientRect().top : start - y;
+    if (distance < window.innerHeight * .42) active = item.id;
   }
+  header.classList.toggle("scrolled", y > 24);
+  progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  if (active === activeSection) return;
+  activeSection = active;
   $$(".nav-links a").forEach(link => {
     link.classList.toggle("active", active && link.getAttribute("href") === `#${active}`);
   });
@@ -33,8 +38,17 @@ function updateScroll() {
     indicator.style.opacity = "0";
   }
 }
-window.addEventListener("scroll", updateScroll, { passive: true });
-updateScroll();
+
+onScrollPosition(updateScroll);
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href^='#']");
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const id = link.hash.slice(1);
+  if (!document.getElementById(id)) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  navigateTo(id);
+});
 
 $("#command-key").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
@@ -47,16 +61,6 @@ $$(".nav-links a").forEach(link => link.addEventListener("click", () => {
   $("#nav-links").classList.remove("open");
   $("#menu-trigger").setAttribute("aria-expanded", "false");
 }));
-
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-$$(".reveal").forEach(el => revealObserver.observe(el));
 
 const statsObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
@@ -91,25 +95,6 @@ if (window.matchMedia("(pointer: fine)").matches && !reducedMotion) {
     button.addEventListener("pointerleave", () => { button.style.transform = ""; });
   });
 }
-
-// Project accordions
-$$(".project-detail").forEach(detail => detail.inert = true);
-$$(".project-summary").forEach(button => {
-  button.addEventListener("click", () => {
-    const row = button.closest(".project-row");
-    const opening = !row.classList.contains("open");
-    $$(".project-row").forEach(other => {
-      other.classList.remove("open");
-      $(".project-detail", other).inert = true;
-      $(".project-summary", other).setAttribute("aria-expanded", "false");
-    });
-    if (opening) {
-      row.classList.add("open");
-      $(".project-detail", row).inert = false;
-      button.setAttribute("aria-expanded", "true");
-    }
-  });
-});
 
 // Shawty packet simulation
 const packetTargets = {
@@ -156,9 +141,11 @@ const docContent = {
   notes: ["Demonstration study notes", "Key idea: extraction → chunking → structured generation. Preserve source context, validate model output shape, and keep generation separate from document storage."]
 };
 $$("[data-doc-tab]").forEach(button => {
+  button.setAttribute("aria-pressed", button.classList.contains("active"));
   button.addEventListener("click", () => {
     $$("[data-doc-tab]").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
+    $$("[data-doc-tab]").forEach(tab => tab.setAttribute("aria-pressed", tab === button));
     const [title, body] = docContent[button.dataset.docTab];
     $("#doc-output").innerHTML = `<b>${title}</b><p>${body}</p>`;
   });
@@ -168,9 +155,13 @@ $$("[data-doc-tab]").forEach(button => {
 const terminalOutput = $("#terminal-output");
 const terminalInput = $("#terminal-input");
 const terminalHistory = [];
+$("#terminal").addEventListener("click", event => {
+  if (!event.target.closest("button") && !window.getSelection().toString()) terminalInput.focus({ preventScroll: true });
+});
 let historyIndex = 0;
 const terminalCommands = {
-  help: "Available: help, whoami, about, education, projects, skills, experience, contact, github, linkedin, resume, clear, date, theme, sudo hire me, matrix",
+  hello: "Hey, I’m Shabd. Try projects, skills or matrix.",
+  help: "Available: hello, help, whoami, about, education, projects, skills, experience, contact, github, linkedin, resume, clear, date, theme, sudo hire me, matrix",
   whoami: "Shabd Srivastava — Information Technology student and builder",
   about: "I build intelligent systems and full-stack products, learning through implementation and iteration.",
   education: "B.Tech in Information Technology — IIEST Shibpur — 2024 to Present",
@@ -234,6 +225,13 @@ $("#terminal-form").addEventListener("submit", event => {
   terminalInput.value = "";
 });
 terminalInput.addEventListener("keydown", event => {
+  if (event.key === "Tab" && !event.shiftKey && terminalInput.value) {
+    const matches = Object.keys(terminalCommands).filter(key => key.startsWith(terminalInput.value));
+    if (matches.length === 1 && matches[0] !== terminalInput.value) {
+      event.preventDefault();
+      terminalInput.value = matches[0];
+    }
+  }
   if (event.key === "ArrowUp") {
     event.preventDefault();
     historyIndex = Math.max(0, historyIndex - 1);
@@ -242,12 +240,6 @@ terminalInput.addEventListener("keydown", event => {
     event.preventDefault();
     historyIndex = Math.min(terminalHistory.length, historyIndex + 1);
     terminalInput.value = terminalHistory[historyIndex] || "";
-  } else if (event.key === "Tab") {
-    event.preventDefault();
-    const partial = terminalInput.value.toLowerCase();
-    if (!partial) return;
-    const match = Object.keys(terminalCommands).find(command => command.startsWith(partial));
-    if (match) terminalInput.value = match;
   }
 });
 $$(".inline-command").forEach(button => button.addEventListener("click", () => executeTerminal(button.dataset.command)));
@@ -268,17 +260,6 @@ $$(".domain-filters button").forEach(button => {
     });
   });
 });
-$$(".tech-group button").forEach(button => {
-  button.addEventListener("mouseenter", () => {
-    $$(".tech-group button").forEach(item => item.classList.toggle("selected", item === button));
-  });
-  button.addEventListener("mouseleave", () => button.classList.remove("selected"));
-  button.addEventListener("click", () => {
-    $$(".tech-group button").forEach(item => item.classList.toggle("selected", item === button));
-    $("#tech-inspector").textContent = `${button.textContent} · Used in ${button.dataset.projects}`;
-  });
-});
-
 // Copy email and back to top
 $("#copy-email").addEventListener("click", async event => {
   const email = event.currentTarget.dataset.email;
@@ -306,20 +287,24 @@ let paletteIndex = 0;
 let recentCommands = [];
 
 const paletteCommands = [
-  { label: "Navigate to projects", action: () => document.getElementById("projects").scrollIntoView({ behavior: "smooth" }) },
-  { label: "Navigate to about", action: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
-  { label: "Navigate to experience", action: () => document.getElementById("experience").scrollIntoView({ behavior: "smooth" }) },
-  { label: "Navigate to skills", action: () => document.getElementById("skills").scrollIntoView({ behavior: "smooth" }) },
-  { label: "Navigate to contact", action: () => document.getElementById("contact").scrollIntoView({ behavior: "smooth" }) },
+  { label: "Navigate to projects", action: () => navigateTo("projects") },
+  ...$$(".chapter").map(article => ({
+    label: "View " + $("h2", article).textContent,
+    action: () => navigateTo($(".landing", article).id)
+  })),
+  { label: "Navigate to about", action: () => navigateTo("about") },
+  { label: "Navigate to experience", action: () => navigateTo("experience") },
+  { label: "Navigate to skills", action: () => navigateTo("skills") },
+  { label: "Navigate to contact", action: () => navigateTo("contact") },
   { label: "Download résumé", action: () => $(".hero-actions [download]").click() },
   { label: "Open GitHub", action: () => window.open("https://github.com/Shades19-afk", "_blank", "noopener") },
   { label: "Open LinkedIn", action: () => window.open("https://www.linkedin.com/in/shabd-srivastava-88904129a/", "_blank", "noopener") },
   { label: "Copy email", action: () => $("#copy-email").click() },
   { label: "Change particle shape", action: () => setTimeout(() => $("#pick").click(), 0) },
   { label: "Pause animations", action: () => toggleParticles() },
-  { label: "Open terminal", action: () => document.getElementById("terminal").scrollIntoView({ behavior: "smooth" }) },
+  { label: "Open terminal", action: () => navigateTo("terminal") },
   { label: "Toggle theme", action: () => document.documentElement.classList.toggle("light-theme") },
-  { label: "Open mathematical playground", action: () => document.getElementById("sculpture").scrollIntoView({ behavior: "smooth" }) }
+  { label: "Open mathematical playground", action: () => window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" }) }
 ];
 
 function fuzzyMatch(text, query) {
@@ -372,7 +357,10 @@ paletteSearch.addEventListener("keydown", event => {
   const visible = paletteCommands.filter(command => fuzzyMatch(command.label, paletteSearch.value));
   if (event.key === "ArrowDown") { event.preventEvent?.(); event.preventDefault(); paletteIndex = Math.min(visible.length - 1, paletteIndex + 1); renderPalette(); }
   if (event.key === "ArrowUp") { event.preventEvent?.(); event.preventDefault(); paletteIndex = Math.max(0, paletteIndex - 1); renderPalette(); }
-  if (event.key === "Enter" && visible[paletteIndex]) executePaletteCommand(visible[paletteIndex]);
+  if (event.key === "Enter" && visible[paletteIndex]) {
+    event.preventDefault();
+    executePaletteCommand(visible[paletteIndex]);
+  }
   if (event.key === "Escape") closePalette();
 });
 paletteBackdrop.addEventListener("keydown", event => {
@@ -447,39 +435,3 @@ window.addEventListener("keydown", event => {
     konamiIndex = 0;
   }
 });
-
-const contactCanvas = $("#contact-canvas");
-const contactCtx = contactCanvas.getContext("2d");
-let contactVisible = true;
-let fieldOffset = 0;
-$(".contact").addEventListener("pointermove", event => {
-  if (!reducedMotion) fieldOffset = (event.clientX / innerWidth - .5) * 3;
-});
-function resizeContactCanvas() {
-  const rect = contactCanvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  contactCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-  contactCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-  contactCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-function drawContactField(time = 0) {
-  if (contactVisible && !document.hidden) {
-    const rect = contactCanvas.getBoundingClientRect();
-    contactCtx.clearRect(0, 0, rect.width, rect.height);
-    for (let i = 0; i < 28; i++) {
-      contactCtx.beginPath();
-      contactCtx.strokeStyle = "rgba(44,115,255,.16)";
-      for (let x = 0; x <= rect.width; x += 6) {
-        const t = x / rect.width;
-        const y = rect.height * (.51 + .21 * Math.sin(t * 6 + time * .00025 + fieldOffset + i * .054));
-        contactCtx.lineTo(x, y + (i - 14) * 4);
-      }
-      contactCtx.stroke();
-    }
-  }
-  if (!reducedMotion) requestAnimationFrame(drawContactField);
-}
-resizeContactCanvas();
-window.addEventListener("resize", resizeContactCanvas);
-new IntersectionObserver(entries => { contactVisible = entries[0].isIntersecting; }, { threshold: 0.05 }).observe(contactCanvas);
-drawContactField();
