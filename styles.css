@@ -413,7 +413,7 @@ html:not(.cinematic) .sculpture { display:none; }
 .light-theme .actions .button-primary { color:white; }
 .actions a:hover { filter:brightness(1.1); border-color:var(--accent); }
 .preview { position:relative; aspect-ratio:1440/822; }
-.chapter[data-project=documind] .preview { aspect-ratio:1514/768; background:#111814; }
+.chapter[data-project=documind] .preview { aspect-ratio:1514/768; background:transparent; }
 .preview img { width:100%; height:100%; display:block; border-radius:3px; object-fit:contain; }
 .study { position:relative; scroll-margin-top:0; padding-bottom:8vh; }
 .study h3 { font-size:clamp(26px,2.8vw,46px); letter-spacing:-.04em; padding-top:30px; border-top:1px solid var(--border); }
